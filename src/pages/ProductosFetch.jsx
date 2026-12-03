@@ -3,63 +3,61 @@ import { useState, useEffect } from 'react';
 import { useCarritoStore } from '../store/useCarritoStore.js';
 import { formatearPrecio } from '../utils/formato.js';
 
-const URL_FRUTAS = 'https://dummyjson.com/products/category/groceries?limit=100';
+// Consultamos los productos de DummyJSON y filtramos solo los que correspondan a frutas
+const URL_FRUTAS = 'https://dummyjson.com/products?limit=100';
 const FRUTAS = [
   'apple',
-  'avocado',
   'banana',
-  'berry',
-  'cherry',
-  'coconut',
-  'grape',
-  'kiwi',
-  'lemon',
-  'lime',
-  'mango',
-  'mulberry',
   'orange',
-  'papaya',
+  'strawberry',
+  'mango',
+  'pineapple',
+  'grape',
+  'watermelon',
+  'kiwi',
   'peach',
   'pear',
-  'pineapple',
+  'cherry',
+  'lemon',
+  'lime',
+  'avocado',
+  'coconut',
+  'papaya',
   'plum',
-  'strawberry',
-  'watermelon',
+  'melon',
+  'berry',
 ];
 
 function ProductosFetch() {
-  // ---------- ESTADOS LOCALES ----------
-  const [productos, setProductos] = useState([]); // datos de la API
-  const [cargando, setCargando] = useState(true); // ¿está cargando?
-  const [error, setError] = useState(null); // mensaje de error
-  const [busqueda, setBusqueda] = useState(''); // texto del buscador
+  // Manejamos los estados locales del catálogo de frutas y el buscador
+  const [productos, setProductos] = useState([]);
+  const [cargando, setCargando] = useState(true);
+  const [error, setError] = useState(null);
+  const [busqueda, setBusqueda] = useState('');
 
-  // ---------- ESTADO GLOBAL (Zustand) ----------
+  // Obtenemos la acción de Zustand para agregar frutas al carrito global
   const agregarProducto = useCarritoStore((state) => state.agregarProducto);
 
-  // ---------- EFECTO: PETICIÓN A LA API ----------
   useEffect(() => {
-    // AbortController permite CANCELAR la petición si el usuario
+    // Creamos un controlador para cancelar la petición si cambiamos de vista antes de que termine
     const controlador = new AbortController();
 
-    const cargarProductos = async () => {
+    const cargarFrutas = async () => {
       try {
         setCargando(true);
 
-        // Hacemos la petición
         const respuesta = await fetch(URL_FRUTAS, {
           signal: controlador.signal,
         });
 
-        // fetch NO lanza error con 404/500: hay que revisarlo a mano
+        // Validamos el código HTTP porque fetch no lanza error automáticamente en 404 o 500
         if (!respuesta.ok) {
           throw new Error(`Error HTTP ${respuesta.status}`);
         }
 
-        // Convertimos el cuerpo de la respuesta a JSON
         const datos = await respuesta.json();
 
-        // Dejamos nuestros datos Normalizados
+        // Filtramos únicamente las frutas y normalizamos los campos para la tarjeta
         const normalizados = datos.products
           .filter((p) =>
             FRUTAS.some((fruta) => p.title.toLowerCase().includes(fruta))
@@ -75,29 +73,26 @@ function ProductosFetch() {
         setProductos(normalizados);
         setError(null);
       } catch (err) {
-        // Si fue una cancelación, no es un error real
         if (err.name !== 'AbortError') {
-          setError('No se pudieron cargar los productos. ' + err.message);
+          setError('No se pudieron cargar las frutas. ' + err.message);
         }
       } finally {
-        // Solo apagamos el "cargando" si la petición no fue cancelada
-        if (!controlador.signal.aborted) setCargando(false);
+        if (!controlador.signal.aborted) {
+          setCargando(false);
+        }
       }
     };
 
-    cargarProductos();
+    cargarFrutas();
 
-    // FUNCIÓN DE LIMPIEZA: se ejecuta al desmontar el componente
     return () => controlador.abort();
   }, []);
 
-  // ---------- FILTRO DEL BUSCADOR ----------
-  // No necesita otro estado: se calcula en cada render.
+  // Calculamos el filtro en cada render sin añadir estados adicionales
   const productosFiltrados = productos.filter((p) =>
     p.titulo.toLowerCase().includes(busqueda.toLowerCase())
   );
 
-  // ---------- RENDER CONDICIONAL ----------
   if (cargando) {
     return (
       <div className="estado estado--cargando">
@@ -118,7 +113,6 @@ function ProductosFetch() {
           Catálogo de frutas <span className="etiqueta">fetch</span>
         </h2>
 
-        {/* su valor vive en el estado "busqueda" */}
         <input
           type="search"
           className="buscador"
@@ -129,10 +123,10 @@ function ProductosFetch() {
       </div>
 
       {productosFiltrados.length === 0 ? (
-        <p className="estado">No hay productos que coincidan con "{busqueda}".</p>
+        <p className="estado">No hay frutas que coincidan con "{busqueda}".</p>
       ) : (
         <div className="grilla">
-          {/* Pintamos cada producto directamente aquí (sin props) */}
+          {/* Renderizamos cada tarjeta directamente aquí sin pasar props */}
           {productosFiltrados.map((producto) => (
             <article key={producto.id} className="tarjeta">
               <div className="tarjeta__imagen">
@@ -142,7 +136,6 @@ function ProductosFetch() {
               <h3 className="tarjeta__titulo">{producto.titulo}</h3>
               <p className="tarjeta__precio">{formatearPrecio(producto.precio)}</p>
 
-              {/* Acción de Zustand: agregar al carrito global */}
               <button
                 type="button"
                 className="btn btn--primario"
