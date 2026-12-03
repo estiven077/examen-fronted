@@ -314,7 +314,7 @@ select:focus-visible {
   padding: 0 16px;
 }
 
-/* ---------- 8. CATÁLOGO ---------- */
+/* ---------- 8. CATÁLOGOs ---------- */
 .catalogo__barra {
   display: flex;
   justify-content: space-between;
@@ -351,7 +351,7 @@ select:focus-visible {
   background-color: var(--blanco);
 }
 
-/* ESTADO focus del input */
+/* ESTADO focus de input */
 .buscador:focus {
   border-color: var(--verde-500);
   outline: none;
