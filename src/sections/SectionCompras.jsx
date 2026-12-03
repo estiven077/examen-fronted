@@ -1,8 +1,10 @@
+import { NavLink, Outlet } from 'react-router-dom';
+
 import banner from '../assets/banner-compras.svg';
 import { useCarritoStore } from '../store/useCarritoStore.js';
 
 function SectionCompras() {
-  // Cantidad de productos DIFERENTES en el carrito
+  // Consultamos cuántos productos distintos tenemos actualmente en el carrito
   const distintos = useCarritoStore((state) => state.productos.length);
 
   return (
@@ -13,6 +15,7 @@ function SectionCompras() {
         className="seccion__banner"
       />
 
+      {/* Navegamos entre las subrutas del carrito y el resumen usando NavLink y Outlet */}
       <div className="pestanas">
         <NavLink to="/compras" end className="pestanas__item">
           Carrito ({distintos})

@@ -10,7 +10,6 @@ import SectionCompras from './sections/SectionCompras.jsx';
 // Páginas (vistas que se cargan dentro de los Outlet)
 import Inicio from './pages/Inicio.jsx';
 import ProductosFetch from './pages/ProductosFetch.jsx';
-import ProductosAxios from './pages/ProductosAxios.jsx';
 import Carrito from './pages/Carrito.jsx';
 import Resumen from './pages/Resumen.jsx';
 import NoEncontrado from './pages/NoEncontrado.jsx';
@@ -26,7 +25,6 @@ function App() {
         {/* ---------- SECTION 1: CATÁLOGO ---------- */}
         <Route path="catalogo" element={<SectionCatalogo />}>
           <Route index element={<ProductosFetch />} />
-          <Route path="axios" element={<ProductosAxios />} />
         </Route>
 
         {/* ---------- SECTION 2: COMPRAS ---------- */}

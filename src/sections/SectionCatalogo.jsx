@@ -1,4 +1,4 @@
-import { NavLink, Outlet } from 'react-router-dom';
+import { Outlet } from 'react-router-dom';
 
 import banner from '../assets/banner-catalogo.svg';
 
@@ -12,17 +12,7 @@ function SectionCatalogo() {
         className="seccion__banner"
       />
 
-      {/* Rutas internas de la sección.*/}
-      <div className="pestanas">
-        <NavLink to="/catalogo" end className="pestanas__item">
-          Cargados con fetch
-        </NavLink>
-        <NavLink to="/catalogo/axios" className="pestanas__item">
-          Cargados con Axios
-        </NavLink>
-      </div>
-
-      {/* Aquí aparece ProductosFetch o ProductosAxios */}
+      {/* Catálogo único de frutas */}
       <div className="seccion__contenido">
         <Outlet />
       </div>

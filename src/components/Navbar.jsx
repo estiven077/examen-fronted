@@ -1,18 +1,19 @@
-
 import { useNavigate, useLocation } from 'react-router-dom';
 
+// Definimos los botones principales de navegación y su ruta correspondiente en la app
 const BOTONES = [
   { texto: 'Inicio', icono: '🏠', ruta: '/', exacta: true },
-  { texto: 'Vitrina', icono: '🛍️', ruta: '/vitrina', exacta: false },
+  { texto: 'Vitrina', icono: '🛍️', ruta: '/catalogo', exacta: false },
   { texto: 'Mi Canasta', icono: '🛒', ruta: '/compras', exacta: true },
   { texto: 'Mi Pedido', icono: '🛒', ruta: '/compras/resumen', exacta: true },
 ];
 
 function Navbar() {
-  const navigate = useNavigate(); // función para cambiar de ruta
-  const { pathname } = useLocation(); // URL actual
+  // Usamos navigate para cambiar de vista y pathname para saber cuál ruta está activa
+  const navigate = useNavigate();
+  const { pathname } = useLocation();
 
-  // Decide si un botón debe verse como "activo"
+  // Marcamos el botón como activo según requiera coincidencia exacta o por sección
   const estaActivo = (boton) =>
     boton.exacta ? pathname === boton.ruta : pathname.startsWith(boton.ruta);
 
@@ -22,7 +23,7 @@ function Navbar() {
         <button
           key={boton.ruta}
           type="button"
-          // Clase base + clase de estado activo 
+          // Sumamos la clase activa cuando la ruta coincide con el botón actual
           className={`navbar__btn ${estaActivo(boton) ? 'navbar__btn--activo' : ''}`}
           onClick={() => navigate(boton.ruta)}
         >

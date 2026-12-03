@@ -3,7 +3,29 @@ import { useState, useEffect } from 'react';
 import { useCarritoStore } from '../store/useCarritoStore.js';
 import { formatearPrecio } from '../utils/formato.js';
 
-const URL_FAKESTORE = 'https://fakestoreapi.com/products';
+const URL_FRUTAS = 'https://dummyjson.com/products/category/groceries?limit=100';
+const FRUTAS = [
+  'apple',
+  'avocado',
+  'banana',
+  'berry',
+  'cherry',
+  'coconut',
+  'grape',
+  'kiwi',
+  'lemon',
+  'lime',
+  'mango',
+  'mulberry',
+  'orange',
+  'papaya',
+  'peach',
+  'pear',
+  'pineapple',
+  'plum',
+  'strawberry',
+  'watermelon',
+];
 
 function ProductosFetch() {
   // ---------- ESTADOS LOCALES ----------
@@ -25,7 +47,7 @@ function ProductosFetch() {
         setCargando(true);
 
         // Hacemos la petición
-        const respuesta = await fetch(URL_FAKESTORE, {
+        const respuesta = await fetch(URL_FRUTAS, {
           signal: controlador.signal,
         });
 
@@ -38,13 +60,17 @@ function ProductosFetch() {
         const datos = await respuesta.json();
 
         // Dejamos nuestros datos Normalizados
-        const normalizados = datos.map((p) => ({
-          id: `fs-${p.id}`,
-          titulo: p.title,
-          precio: p.price,
-          imagen: p.image,
-          categoria: p.category,
-        }));
+        const normalizados = datos.products
+          .filter((p) =>
+            FRUTAS.some((fruta) => p.title.toLowerCase().includes(fruta))
+          )
+          .map((p) => ({
+            id: `fruta-${p.id}`,
+            titulo: p.title,
+            precio: p.price,
+            imagen: p.thumbnail,
+            categoria: p.category,
+          }));
 
         setProductos(normalizados);
         setError(null);
@@ -76,7 +102,7 @@ function ProductosFetch() {
     return (
       <div className="estado estado--cargando">
         <span className="spinner" aria-hidden="true"></span>
-        Cargando productos con fetch...
+        Cargando frutas...
       </div>
     );
   }
@@ -89,14 +115,14 @@ function ProductosFetch() {
     <div>
       <div className="catalogo__barra">
         <h2 className="catalogo__titulo">
-          FakeStoreAPI <span className="etiqueta">fetch</span>
+          Catálogo de frutas <span className="etiqueta">fetch</span>
         </h2>
 
         {/* su valor vive en el estado "busqueda" */}
         <input
           type="search"
           className="buscador"
-          placeholder="Buscar producto..."
+          placeholder="Buscar fruta..."
           value={busqueda}
           onChange={(e) => setBusqueda(e.target.value)}
         />
